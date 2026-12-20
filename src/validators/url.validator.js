@@ -1,0 +1,34 @@
+import { z } from 'zod';
+
+function isSafeHttpUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export const createUrlSchema = z.object({
+  originalUrl: z
+    .string({ error: 'originalUrl is required and must be a string' })
+    .trim()
+    .min(1, 'originalUrl cannot be empty')
+    .max(2048, 'originalUrl must be at most 2048 characters')
+    .refine(isSafeHttpUrl, {
+      message: 'originalUrl must be a valid http:// or https:// URL',
+    }),
+  customAlias: z
+    .string()
+    .trim()
+    .min(4, 'customAlias must be between 4 and 20 characters')
+    .max(20, 'customAlias must be between 4 and 20 characters')
+    .regex(/^[a-zA-Z0-9-]+$/, 'customAlias may only contain letters, numbers, and hyphens')
+    .optional(),
+  expiresInHours: z
+    .number({ error: 'expiresInHours must be a number' })
+    .finite('expiresInHours must be a finite number')
+    .positive('expiresInHours must be greater than 0')
+    .max(8760, 'expiresInHours cannot exceed 8760 hours (1 year)')
+    .optional(),
+});
