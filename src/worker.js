@@ -79,7 +79,9 @@ export function startClickWorker() {
   });
 
   worker.on('completed', (job) => {
-    console.log(`[worker] Processed click job ${job.id}`);
+    if (process.env.LOG_FORMAT !== 'silent') {
+      console.log(`[worker] Processed click job ${job.id}`);
+    }
   });
 
   worker.on('failed', (job, err) => {
