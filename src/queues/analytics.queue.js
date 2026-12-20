@@ -1,7 +1,8 @@
 import { Queue } from 'bullmq';
 import { createBullMQConnection } from '../config/redis.js';
+import { ANALYTICS_QUEUE_NAME } from './analytics.constants.js';
 
-export const ANALYTICS_QUEUE_NAME = 'analytics-clicks';
+export { ANALYTICS_QUEUE_NAME };
 
 const connection = createBullMQConnection();
 

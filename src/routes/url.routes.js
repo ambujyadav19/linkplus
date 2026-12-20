@@ -1,7 +1,9 @@
 import { Router } from 'express';
+import { handleGetAnalytics } from '../controllers/analytics.controller.js';
 import { handleCreateUrl, handleDeleteUrl } from '../controllers/url.controller.js';
 import { createRateLimiter } from '../middlewares/rateLimiter.js';
 import { validate } from '../middlewares/validate.js';
+import { analyticsQuerySchema } from '../validators/analytics.validator.js';
 import { createUrlSchema, shortCodeParamSchema } from '../validators/url.validator.js';
 
 const router = Router();
@@ -13,6 +15,12 @@ const createUrlLimiter = createRateLimiter({
 });
 
 router.post('/', createUrlLimiter, validate(createUrlSchema, 'body'), handleCreateUrl);
+router.get(
+  '/:shortCode/analytics',
+  validate(shortCodeParamSchema, 'params'),
+  validate(analyticsQuerySchema, 'query'),
+  handleGetAnalytics,
+);
 router.delete('/:shortCode', validate(shortCodeParamSchema, 'params'), handleDeleteUrl);
 
 export default router;
