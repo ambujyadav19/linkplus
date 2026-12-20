@@ -2,6 +2,8 @@ import { enqueueClickEvent } from '../queues/analytics.queue.js';
 import {
   createShortUrl,
   deleteShortUrl,
+  getUrlMetadata,
+  listUrls,
   resolveShortUrl,
 } from '../services/url.service.js';
 import { SHORT_CODE_REGEX } from '../validators/url.validator.js';
@@ -56,6 +58,24 @@ export async function handleDeleteUrl(req, res, next) {
   try {
     const deleted = await deleteShortUrl(req.params.shortCode);
     return res.status(200).json(deleted);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function handleGetUrlMetadata(req, res, next) {
+  try {
+    const metadata = await getUrlMetadata(req.params.shortCode);
+    return res.status(200).json(metadata);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function handleListUrls(req, res, next) {
+  try {
+    const result = await listUrls(req.validatedQuery || req.query);
+    return res.status(200).json(result);
   } catch (err) {
     return next(err);
   }

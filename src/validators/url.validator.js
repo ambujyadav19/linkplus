@@ -40,3 +40,17 @@ export const shortCodeParamSchema = z.object({
     .string({ error: 'shortCode is required' })
     .regex(SHORT_CODE_REGEX, 'Invalid shortCode format'),
 });
+
+export const listUrlsQuerySchema = z.object({
+  limit: z.coerce
+    .number({ error: 'limit must be a number' })
+    .int('limit must be an integer')
+    .min(1, 'limit must be at least 1')
+    .max(100, 'limit cannot exceed 100')
+    .default(20),
+  offset: z.coerce
+    .number({ error: 'offset must be a number' })
+    .int('offset must be an integer')
+    .min(0, 'offset cannot be negative')
+    .default(0),
+});

@@ -28,5 +28,52 @@ services:
       timeout: 5s
       retries: 5
 
+  # Run full stack with: docker compose --profile full up --build -d
+  api:
+    profiles: ["full"]
+    build: .
+    container_name: linkpulse-api
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      BASE_URL: ${BASE_URL:-http://localhost:3000}
+      DATABASE_URL: postgresql://linkpulse:linkpulse_pass@postgres:5432/linkpulse_db
+      REDIS_URL: redis://redis:6379
+      IP_HASH_SALT: ${IP_HASH_SALT:-change-me-in-production}
+      CREATE_RATE_LIMIT_MAX: ${CREATE_RATE_LIMIT_MAX:-20}
+      CREATE_RATE_LIMIT_WINDOW_MS: ${CREATE_RATE_LIMIT_WINDOW_MS:-60000}
+      REDIRECT_RATE_LIMIT_MAX: ${REDIRECT_RATE_LIMIT_MAX:-120}
+      REDIRECT_RATE_LIMIT_WINDOW_MS: ${REDIRECT_RATE_LIMIT_WINDOW_MS:-60000}
+      URL_CACHE_TTL_SECONDS: ${URL_CACHE_TTL_SECONDS:-3600}
+      NEGATIVE_CACHE_TTL_SECONDS: ${NEGATIVE_CACHE_TTL_SECONDS:-60}
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    profiles: ["full"]
+    build: .
+    container_name: linkpulse-worker
+    command: ["node", "src/worker.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://linkpulse:linkpulse_pass@postgres:5432/linkpulse_db
+      REDIS_URL: redis://redis:6379
+      IP_HASH_SALT: ${IP_HASH_SALT:-change-me-in-production}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-10}
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pg_data:

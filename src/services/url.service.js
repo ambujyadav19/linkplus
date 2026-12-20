@@ -193,3 +193,57 @@ export async function deleteShortUrl(shortCode) {
   await invalidateUrlCache(shortCode);
   return { deleted: true, shortCode: rows[0].short_code };
 }
+
+export async function getUrlMetadata(shortCode) {
+  const { rows } = await pool.query(
+    `SELECT
+       u.id,
+       u.short_code,
+       u.original_url,
+       u.expires_at,
+       u.created_at,
+       COUNT(c.id)::int AS total_clicks
+     FROM urls u
+     LEFT JOIN click_events c ON c.url_id = u.id
+     WHERE u.short_code = $1
+     GROUP BY u.id`,
+    [shortCode],
+  );
+
+  if (rows.length === 0) {
+    throw new AppError('Short URL not found', 404);
+  }
+
+  const row = rows[0];
+  return {
+    ...buildUrlResponse(row),
+    totalClicks: row.total_clicks,
+    expired: isExpired(row.expires_at),
+  };
+}
+
+export async function listUrls({ limit = 20, offset = 0 } = {}) {
+  const [itemsRes, countRes] = await Promise.all([
+    pool.query(
+      `SELECT id, short_code, original_url, expires_at, created_at
+       FROM urls
+       ORDER BY created_at DESC, id DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset],
+    ),
+    pool.query(`SELECT COUNT(*)::int AS total FROM urls`),
+  ]);
+
+  const total = countRes.rows[0]?.total || 0;
+  const items = itemsRes.rows.map(buildUrlResponse);
+
+  return {
+    items,
+    pagination: {
+      limit,
+      offset,
+      total,
+      hasMore: offset + items.length < total,
+    },
+  };
+}
