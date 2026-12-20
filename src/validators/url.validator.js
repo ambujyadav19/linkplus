@@ -32,3 +32,11 @@ export const createUrlSchema = z.object({
     .max(8760, 'expiresInHours cannot exceed 8760 hours (1 year)')
     .optional(),
 });
+
+export const SHORT_CODE_REGEX = /^[a-zA-Z0-9_-]{1,32}$/;
+
+export const shortCodeParamSchema = z.object({
+  shortCode: z
+    .string({ error: 'shortCode is required' })
+    .regex(SHORT_CODE_REGEX, 'Invalid shortCode format'),
+});

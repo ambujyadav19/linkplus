@@ -2,6 +2,7 @@ import 'dotenv/config';
 import app from './app.js';
 import { pool } from './config/db.js';
 import { redis } from './config/redis.js';
+import { closeAnalyticsQueue } from './queues/analytics.queue.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -13,7 +14,11 @@ async function shutdown(signal) {
   console.log(`[server] Received ${signal}. Shutting down gracefully...`);
   server.close(async () => {
     try {
-      await Promise.allSettled([pool.end(), redis.quit()]);
+      await Promise.allSettled([
+        closeAnalyticsQueue(),
+        pool.end(),
+        redis.quit(),
+      ]);
       console.log('[server] Connections closed.');
       process.exit(0);
     } catch (err) {

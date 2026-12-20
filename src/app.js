@@ -1,6 +1,7 @@
 import express from 'express';
 import { verifyDbConnection } from './config/db.js';
 import { verifyRedisConnection } from './config/redis.js';
+import { handleRedirect } from './controllers/url.controller.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import apiRoutes from './routes/index.js';
 
@@ -31,7 +32,7 @@ app.get('/health', async (_req, res) => {
 
 app.use('/api', apiRoutes);
 
-// Day 2 will mount: app.get('/:shortCode', handleRedirect);
+app.get('/:shortCode', handleRedirect);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

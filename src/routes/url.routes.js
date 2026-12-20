@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { handleCreateUrl } from '../controllers/url.controller.js';
+import { handleCreateUrl, handleDeleteUrl } from '../controllers/url.controller.js';
 import { createRateLimiter } from '../middlewares/rateLimiter.js';
 import { validate } from '../middlewares/validate.js';
-import { createUrlSchema } from '../validators/url.validator.js';
+import { createUrlSchema, shortCodeParamSchema } from '../validators/url.validator.js';
 
 const router = Router();
 
@@ -13,5 +13,6 @@ const createUrlLimiter = createRateLimiter({
 });
 
 router.post('/', createUrlLimiter, validate(createUrlSchema, 'body'), handleCreateUrl);
+router.delete('/:shortCode', validate(shortCodeParamSchema, 'params'), handleDeleteUrl);
 
 export default router;
